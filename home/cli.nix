@@ -99,6 +99,8 @@ let
     whois
     sqlite-interactive
     wireguard-tools
+    squashfsTools
+    squashfuse
   ];
   wslPkgs = with pkgs; [
     # wslu
@@ -147,7 +149,6 @@ let
     ty
     zuban
     pyrefly
-    pixi
   ];
   goPkgs = with pkgs; [
     go

@@ -46,7 +46,7 @@
       flake = false;
     };
     ui-skills = {
-      url = "github:ibelick/ui-skills";
+      url = "github:ibelick/skills";
       flake = false;
     };
     tui-design-skills = {
@@ -69,6 +69,7 @@
       url = "github:jgraph/drawio-mcp";
       flake = false;
     };
+    linear-cli.url = "github:schpet/linear-cli";
     nixos-wsl.url = "github:nix-community/NixOS-WSL";
     gfm-preview.url = "github:thiagokokada/gh-gfm-preview";
     llm-agents.url = "github:numtide/llm-agents.nix";

@@ -35,6 +35,9 @@ let
   shuckPkgs = with inputs.shuck.packages.${pkgs.system}; [
     shuck
   ];
+  linearCliPkgs = with inputs.linear-cli.packages.${pkgs.system}; [
+    linear
+  ];
 in
 {
   nixpkgs.config.allowUnfree = true;
@@ -86,6 +89,49 @@ in
   home.username = lib.mkDefault "tkcd";
   home.homeDirectory = lib.mkDefault "/home/tkcd";
   home.stateVersion = "26.11";
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5 = {
+      addons = with pkgs; [
+        fcitx5-mozc
+        fcitx5-gtk
+      ];
+      waylandFrontend = true;
+      settings = {
+        globalOptions = {
+          Hotkey = {
+            EnumerateWithTriggerKeys = true;
+            EnumerateSkipFirst = false;
+          };
+          "Hotkey/TriggerKeys" = {
+            "0" = "Control+space";
+          };
+          Behaviour = {
+            ActiveByDefault = false;
+          };
+        };
+        inputMethod = {
+          "Groups/0" = {
+            Name = "Default";
+            "Default Layout" = "us";
+            DefaultIM = "mozc";
+          };
+          "Groups/0/Items/0" = {
+            Name = "keyboard-us";
+            Layout = "";
+          };
+          "Groups/0/Items/1" = {
+            Name = "mozc";
+            Layout = "";
+          };
+          GroupOrder = {
+            "0" = "Default";
+          };
+        };
+      };
+    };
+  };
   home.packages =
     llmAgentsPkgs
     ++ tmuxDeckPkgs
@@ -93,7 +139,8 @@ in
     ++ obfishPkgs
     ++ mdpeekPkgs
     ++ pcxPkgs
-    ++ shuckPkgs;
+    ++ shuckPkgs
+    ++ linearCliPkgs;
   home.sessionVariables = {
     EDITOR = lib.getExe pkgs.neovim;
     SUDO_EDITOR = lib.getExe pkgs.neovim;

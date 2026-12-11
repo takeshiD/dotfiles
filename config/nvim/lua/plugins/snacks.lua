@@ -78,7 +78,7 @@ return {
 			},
 		},
 		input = { enabled = true },
-		image = { enabled = false },
+		image = { enabled = true },
 		explorer = { enabled = false },
 		bigfile = { enabled = true },
 	},

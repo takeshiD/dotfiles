@@ -32,6 +32,12 @@ let
   obfishPkgs = with inputs.ob-fish.packages.${pkgs.system}; [
     ob-fish-completion
   ];
+  shuckPkgs = with inputs.shuck.packages.${pkgs.system}; [
+    shuck
+  ];
+  linearCliPkgs = with inputs.linear-cli.packages.${pkgs.system}; [
+    linear
+  ];
 in
 {
   nixpkgs.config.allowUnfree = true;
@@ -62,7 +68,12 @@ in
   # inherit dotfilesPath;
   home.username = "tkcd";
   home.homeDirectory = "/home/tkcd";
-  home.stateVersion = "26.05";
+  home.stateVersion = "26.11";
+  home.keyboard = {
+    layout = "us";
+    variant = "";
+    options = [ "ctrl:nocaps" ];
+  };
   i18n.inputMethod = {
     enable = true;
     type = "fcitx5";
@@ -129,7 +140,14 @@ in
   };
   dotfiles.pi.enable = true;
   home.packages =
-    llmAgentsPkgs ++ tmuxDeckPkgs ++ mdpeekPkgs ++ pcxPkgs ++ gfmPreviewPkgs ++ obfishPkgs;
+    llmAgentsPkgs
+    ++ tmuxDeckPkgs
+    ++ mdpeekPkgs
+    ++ pcxPkgs
+    ++ gfmPreviewPkgs
+    ++ obfishPkgs
+    ++ shuckPkgs
+    ++ linearCliPkgs;
   home.sessionVariables = {
     EDITOR = lib.getExe pkgs.neovim;
     SUDO_EDITOR = lib.getExe pkgs.neovim;
