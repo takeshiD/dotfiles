@@ -84,7 +84,6 @@
       nixpkgs-unstable,
       home-manager,
       nixos-wsl,
-      nix-index-database,
       ...
     }@inputs:
     let
@@ -97,6 +96,33 @@
           value = builtins.getEnv name;
         in
         if value == "" then throw "Not found `${name}`. Please execute again with `--impure`." else value;
+      mkHome =
+        modules:
+        home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+          inherit modules;
+          extraSpecialArgs = {
+            inherit inputs;
+          };
+        };
+      mkLocal =
+        modules:
+        mkHome (
+          modules
+          ++ [
+            {
+              home.username = requireEnv "USER";
+              home.homeDirectory = requireEnv "HOME";
+              dotfiles.enableLocalOverrides = true;
+            }
+          ]
+        );
+      # 画面も管理者権限もないサーバーを想定した追加設定
+      serverModule = {
+        # システムに C 言語処理系がなくても neovim の拡張を組み立てられるようにする
+        cli.enableNvimBuild = true;
+        news.display = "silent";
+      };
     in
     {
       packages.${system} = {
@@ -115,44 +141,24 @@
         };
       };
       homeConfigurations = {
-        "tkcd@snowcat" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          modules = [
-            nix-index-database.homeModules.nix-index
-            ./hosts/snowcat.nix
-          ];
-          extraSpecialArgs = {
-            inherit inputs;
-          };
-        };
-        "tkcd@doppio" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          modules = [
-            nix-index-database.homeModules.nix-index
-            ./hosts/doppio.nix
-          ];
-          extraSpecialArgs = {
-            inherit inputs;
-          };
-        };
+        "tkcd@snowcat" = mkHome [ ./hosts/snowcat.nix ];
+        "tkcd@doppio" = mkHome [ ./hosts/doppio.nix ];
         # 利用者名やホスト名をこのリポジトリに残したくない環境向け。
         # 実行時の $USER / $HOME から解決するため --impure が必要。
         #   home-manager switch --flake .#local --impure
-        "local" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
-          modules = [
-            nix-index-database.homeModules.nix-index
-            ./hosts/doppio.nix
-            {
-              home.username = requireEnv "USER";
-              home.homeDirectory = requireEnv "HOME";
-              dotfiles.enableLocalOverrides = true;
-            }
-          ];
-          extraSpecialArgs = {
-            inherit inputs;
-          };
-        };
+        # 手元の開発機と同じ全部入り
+        "local" = mkLocal [ ./hosts/doppio.nix ];
+        # サーバー向け: 最小構成 + Claude Code・T3 Code。言語の処理系は各リポジトリの devShell で用意する
+        "local-server" = mkLocal [
+          ./profiles/base.nix
+          ./profiles/agents.nix
+          serverModule
+        ];
+        # neovim・tmux・starship とその設定だけ
+        "local-minimal" = mkLocal [
+          ./profiles/base.nix
+          serverModule
+        ];
       };
     };
 }

@@ -11,7 +11,6 @@ let
     nix-bash-completions
     starship
     tmux
-    t3code
   ];
   gitPkgs = with pkgs; [
     delta
@@ -28,8 +27,33 @@ let
     lazydocker
     cloudflare-cli
   ];
-  miscPkgs = with pkgs; [
+  # シェル・tmux・neovim の設定が前提とする最小限の道具
+  essentialPkgs = with pkgs; [
     bat
+    fd
+    fzf
+    jq
+    less
+    lsd
+    eza
+    ripgrep
+    tree-sitter
+    unzip
+    zip
+    zoxide
+    file
+    coreutils
+    zsh-autosuggestions
+    zsh-syntax-highlighting
+    zsh-completions
+    zsh-abbr
+  ];
+  # neovim の拡張や tree-sitter の構文解析器を組み立てるための C 言語処理系
+  nvimBuildPkgs = with pkgs; [
+    gcc
+    gnumake
+  ];
+  miscPkgs = with pkgs; [
     bat-extras.batman
     bottom
     btop
@@ -40,17 +64,11 @@ let
     doxx
     duf
     dust
-    fd
     figlet
-    fzf
     glow
     hexyl
     hyperfine
     imagemagick
-    jq
-    less
-    lsd
-    eza
     # openssh
     # openssl
     pandoc
@@ -58,19 +76,12 @@ let
     pkg-config
     procs
     rclone
-    ripgrep
     smem
     sysstat
     tokei
-    tree-sitter
-    unzip
     vhs
     xleak
-    zip
     zk
-    zoxide
-    file
-    coreutils
     imagemagick
     ansible
     mdbook
@@ -89,10 +100,6 @@ let
     taskwarrior-tui
     python314Packages.bugwarrior
     mermaid-cli
-    zsh-autosuggestions
-    zsh-syntax-highlighting
-    zsh-completions
-    zsh-abbr
     pdfcpu
     nix-search-tv
     television
@@ -207,6 +214,8 @@ in
 
   home.packages =
     lib.optionals config.cli.enableCore corePkgs
+    ++ lib.optionals config.cli.enableEssential essentialPkgs
+    ++ lib.optionals config.cli.enableNvimBuild nvimBuildPkgs
     ++ lib.optionals config.cli.enableGit gitPkgs
     ++ lib.optionals config.cli.enableContainer cloudPkgs
     ++ lib.optionals config.cli.enableMisc miscPkgs

@@ -2,6 +2,8 @@
 {
   options.cli = {
     enableCore = lib.mkEnableOption "core";
+    enableEssential = lib.mkEnableOption "essential everyday tools required by the shell, tmux and neovim settings";
+    enableNvimBuild = lib.mkEnableOption "C toolchain for building neovim plugins and tree-sitter parsers on machines without a system compiler";
     enableGit = lib.mkEnableOption "git";
     enableContainer = lib.mkEnableOption "container";
     enableMisc = lib.mkEnableOption "misc";

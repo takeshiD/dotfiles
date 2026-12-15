@@ -75,8 +75,40 @@ home-manager switch --flake .#tkcd@snowcat
 home-manager switch --flake .#tkcd@doppio
 
 # any other machine (user and home directory taken from the environment)
-home-manager switch --flake .#local --impure
+home-manager switch --flake .#local --impure          # same as doppio
+home-manager switch --flake .#local-server --impure   # base + Claude Code / T3 Code
+home-manager switch --flake .#local-minimal --impure  # neovim, tmux, starship only
 ```
+
+### Profiles
+
+Each configuration is a stack of files in `profiles/`:
+
+| Profile           | Contents                                                              |
+| ----------------- | --------------------------------------------------------------------- |
+| `base.nix`        | neovim, tmux, starship, git tools, direnv, everyday tools, symlinks   |
+| `desktop.nix`     | fcitx5 + mozc, keyboard layout                                        |
+| `dev-full.nix`    | every language toolchain and LSP, misc tools, nix-index, own tools    |
+| `agents.nix`      | Claude Code, T3 Code, shared agent skills                             |
+| `agents-full.nix` | `agents.nix` plus codex, pi, dsh, opencode and the Pi extensions      |
+
+| Configuration   | Stack                                                  |
+| --------------- | ------------------------------------------------------ |
+| `tkcd@doppio`   | base + desktop + dev-full + agents-full                |
+| `tkcd@snowcat`  | the same, plus GUI apps, paseo and the T3 Code service |
+| `local`         | `hosts/doppio.nix`                                     |
+| `local-server`  | base + agents                                          |
+| `local-minimal` | base                                                   |
+
+`local-server` and `local-minimal` carry no language toolchains. Provide them
+per repository with a `flake.nix` devShell and `use flake` in `.envrc`; direnv
+puts the runtime and its LSP on `PATH` only inside that directory, and neovim
+started there picks them up. Both also set `cli.enableNvimBuild`, which adds
+gcc and make so that tree-sitter parsers build without a system compiler.
+
+To make another variant, add a line with `mkLocal [ ... ]` in `flake.nix` and
+list the profiles to stack. Single language groups can be switched on with the
+`cli.enableXxx` options from `modules/cli-options.nix`.
 
 ### Agent Skills
 
@@ -192,6 +224,8 @@ Notes:
 - `.#local` builds on `hosts/doppio.nix`. Its `home.username` and
   `home.homeDirectory` are declared with `lib.mkDefault`, so `.#local`
   overrides them.
+- `.#local-server` and `.#local-minimal` resolve the user the same way but
+  stack only the lighter profiles (see [Profiles](#profiles)).
 - `dotfiles.path` follows `$HOME/dotfiles`. Clone this repository to
   `~/dotfiles` on those machines as usual, since the `config/` files are
   symlinked from there.
