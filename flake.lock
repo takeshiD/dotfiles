@@ -244,6 +244,22 @@
         "type": "github"
       }
     },
+    "impeccable-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797133906,
+        "narHash": "sha256-oACVKOsbnNSisNWLoLJufcKw2duvjUVY0pkGigRZJck=",
+        "owner": "pbakaus",
+        "repo": "impeccable",
+        "rev": "6a5c946804d4429fbc04662917b5f1d1cd276be9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "pbakaus",
+        "repo": "impeccable",
+        "type": "github"
+      }
+    },
     "ioskeley-mono-jp": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -682,6 +698,7 @@
         "drawio-skills": "drawio-skills",
         "gfm-preview": "gfm-preview",
         "home-manager": "home-manager",
+        "impeccable-skills": "impeccable-skills",
         "ioskeley-mono-jp": "ioskeley-mono-jp",
         "kenshu-loop": "kenshu-loop",
         "linear-cli": "linear-cli",
