@@ -32,6 +32,10 @@
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.binfmt.emulatedSystems = [
+    "aarch64-linux"
+  ];
+  boot.binfmt.preferStaticEmulators = true;
 
   networking.hostName = "snowcat"; # Define your hostname.
   networking.wireless.enable = true; # Enables wireless support via wpa_supplicant.

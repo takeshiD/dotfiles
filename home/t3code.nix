@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   pkgs,
   lib,
   ...
@@ -33,7 +34,7 @@ in
     Unit.Description = "T3 Code server";
     Service = {
       Type = "simple";
-      ExecStart = "${pkgs.t3code}/bin/t3 serve --host 127.0.0.1 --port 3773";
+      ExecStart = "${inputs.llm-agents.packages.${pkgs.system}.t3code}/bin/t3 serve --host 127.0.0.1 --port 3773";
       WorkingDirectory = config.home.homeDirectory;
       Environment = [
         ''"GIT_SSH_COMMAND=ssh -F /home/tkcd/.ssh/t3code_config"''

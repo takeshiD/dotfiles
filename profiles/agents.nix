@@ -6,6 +6,6 @@
   ];
   home.packages = [
     inputs.llm-agents.packages.${pkgs.system}.claude-code
-    pkgs.t3code
+    inputs.llm-agents.packages.${pkgs.system}.t3code
   ];
 }

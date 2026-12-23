@@ -2,6 +2,12 @@
 {
   imports = [ inputs.agent-skills.homeManagerModules.default ];
 
+  # Impeccable commits one prebuilt tree per harness (/impeccable vs $impeccable,
+  # different script paths). agent-skills rejects two skills with the same id,
+  # so the Codex-style build is linked directly.
+  home.file.".agents/skills/impeccable".source =
+    "${inputs.impeccable-skills}/.agents/skills/impeccable";
+
   programs.agent-skills = {
     enable = true;
     # Selection below is explicit; avoid scanning unrelated/vendor skill trees.
@@ -41,6 +47,10 @@
       drawio = {
         input = "drawio-skills";
         subdir = "plugins/claude-code/skills";
+      };
+      impeccable = {
+        input = "impeccable-skills";
+        subdir = ".claude/skills";
       };
     };
 
@@ -97,6 +107,12 @@
       implement = {
         from = "mattpocock";
         path = "engineering/implement";
+      };
+      # Claude build only; the .agents build is linked below.
+      impeccable = {
+        from = "impeccable";
+        path = "impeccable";
+        agents = [ "claude" ];
       };
       improve-codebase-architecture = {
         from = "mattpocock";
