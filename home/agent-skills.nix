@@ -42,6 +42,14 @@
         input = "drawio-skills";
         subdir = "plugins/claude-code/skills";
       };
+      # Keep the repository root: the Claude build lives under .claude/skills.
+      impeccable = {
+        input = "impeccable-skills";
+      };
+      unslop = {
+        input = "unslop-skills";
+        subdir = "skills";
+      };
     };
 
     # Explicit flat names preserve cross-skill references and avoid collisions.
@@ -93,6 +101,10 @@
       handoff = {
         from = "mattpocock";
         path = "productivity/handoff";
+      };
+      impeccable = {
+        from = "impeccable";
+        path = ".claude/skills/impeccable";
       };
       implement = {
         from = "mattpocock";
@@ -149,6 +161,10 @@
       ui-ux-pro-max = {
         from = "ui-ux-pro-max";
         path = ".claude/skills/ui-ux-pro-max";
+      };
+      unslop = {
+        from = "unslop";
+        path = "unslop";
       };
       wait-what = {
         from = "mattpocock";
