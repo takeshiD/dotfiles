@@ -52,6 +52,10 @@
         input = "impeccable-skills";
         subdir = ".claude/skills";
       };
+      unslop = {
+        input = "unslop-skills";
+        subdir = "skills";
+      };
     };
 
     # Explicit flat names preserve cross-skill references and avoid collisions.
@@ -165,6 +169,10 @@
       ui-ux-pro-max = {
         from = "ui-ux-pro-max";
         path = ".claude/skills/ui-ux-pro-max";
+      };
+      unslop = {
+        from = "unslop";
+        path = "unslop";
       };
       wait-what = {
         from = "mattpocock";

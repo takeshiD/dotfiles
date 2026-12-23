@@ -73,6 +73,10 @@
       url = "github:pbakaus/impeccable";
       flake = false;
     };
+    unslop-skills = {
+      url = "github:heydamir/unslop";
+      flake = false;
+    };
     linear-cli.url = "github:schpet/linear-cli";
     nixos-wsl.url = "github:nix-community/NixOS-WSL";
     gfm-preview.url = "github:thiagokokada/gh-gfm-preview";
