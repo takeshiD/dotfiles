@@ -138,6 +138,29 @@ if command -v direnv >/dev/null 2>&1; then
 fi
 
 #=======================================================
+# GitHub アカウント (direnv 連動)
+#=======================================================
+# GH_PROMPT_USER が設定されていれば、そのアカウントで gh を実行する。
+# 設定は各ディレクトリの .envrc で行う: export GH_PROMPT_USER=<アカウント名>
+# gh auth switch は全端末共通の状態を書き換えるので使わない。
+# トークンは期限付きで更新のたびに入れ替わるため、実行のたびに取り直す。
+# GH_PROMPT_USER は starship の [env_var.github_user] も表示に使う。
+gh() {
+	# 未設定の場所と、保存済みの認証情報そのものを操作する auth 系は素通しする
+	if [[ -z $GH_PROMPT_USER || $1 == auth ]]; then
+		command gh "$@"
+		return
+	fi
+	local token
+	# 成功時も毎回出る期限の警告を捨てる。失敗時は代わりに案内を出す。
+	if ! token=$(env -u GH_TOKEN -u GITHUB_TOKEN gh auth token --hostname github.com --user "$GH_PROMPT_USER" 2>/dev/null); then
+		print -u2 "gh: $GH_PROMPT_USER のトークンを取得できません (gh auth status で確認)"
+		return 1
+	fi
+	GH_TOKEN=$token command gh "$@"
+}
+
+#=======================================================
 # awsr
 #=======================================================
 if command -v aws_completer > /dev/null; then
