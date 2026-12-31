@@ -28,3 +28,7 @@ if command -v taskwarrior-tui > /dev/null 2>&1; then
 fi
 
 alias cdr='cd $(git rev-parse --show-toplevel)'
+
+if command -v lazygit > /dev/null 2>&1; then
+    alias lg='lazygit'
+fi
