@@ -8,7 +8,7 @@
     Unit.Description = "Beszel monitoring hub";
     Service = {
       ExecStart = "${pkgs.beszel}/bin/beszel-hub serve --http=\${BESZEL_LISTEN} --dir=%S/beszel-hub";
-      Environment = [ "BESZEL_LISTEN=127.0.0.1:8090" ];
+      Environment = [ "BESZEL_LISTEN=127.0.0.1:16990" ];
       EnvironmentFile = "-%h/.config/beszel/hub.env";
       StateDirectory = "beszel-hub";
       WorkingDirectory = "%S/beszel-hub";
