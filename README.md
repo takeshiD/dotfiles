@@ -127,13 +127,14 @@ Run once on every server, so that the services start at boot and survive logout:
 sudo loginctl enable-linger "$USER"
 ```
 
-On `server-monitor`, the hub listens on `127.0.0.1:8090`. Publish it inside the
+On `server-monitor`, the hub listens on `127.0.0.1:16990`. Publish it inside the
 tailnet with `tailscale serve`. This is needed only once, because `--bg` keeps
 the setting across reboots. MagicDNS and HTTPS certificates must be enabled in
-the Tailscale admin console.
+the Tailscale admin console. Always pass `--https=16990`: without it, the
+command replaces whatever the machine already serves on port 443.
 
 ```bash
-sudo tailscale serve --bg 8090
+sudo tailscale serve --bg --https=16990 http://127.0.0.1:16990
 tailscale serve status   # shows the URL
 ```
 
@@ -143,7 +144,7 @@ anyone who can reach the hub can create it. Then add each server with
 server:
 
 ```bash
-HUB_URL=https://<machine>.<tailnet>.ts.net
+HUB_URL=https://<machine>.<tailnet>.ts.net:16990
 KEY="ssh-ed25519 ..."
 TOKEN=...
 ```
@@ -154,8 +155,22 @@ systemctl --user restart beszel-agent
 ```
 
 `server-monitor` monitors itself the same way, with
-`HUB_URL=http://127.0.0.1:8090`. The agent is skipped until `agent.env` exists.
+`HUB_URL=http://127.0.0.1:16990`. The agent is skipped until `agent.env` exists.
 Do not commit that file to this repository.
+
+If several machines share one home directory, add each of them with "Add System".
+Keep `HUB_URL` and `KEY` in the shared `agent.env`, leave `TOKEN` out of it, and
+write each token on its own machine:
+
+```bash
+echo 'TOKEN=...' > ~/.config/beszel/agent-$(hostname).env
+chmod 600 ~/.config/beszel/agent-$(hostname).env
+systemctl --user restart beszel-agent
+```
+
+Unless `/nix` is shared too, run `home-manager switch` on every one of these
+machines from the same revision. Otherwise the links in the shared home point to
+store paths that are missing on the others.
 
 To listen on another address or port instead, set `BESZEL_LISTEN=<address>:<port>`
 in `~/.config/beszel/hub.env` and restart `beszel-hub`.
