@@ -208,7 +208,14 @@ if [ -f "$NIX_SHARE/zsh/zsh-abbr/zsh-abbr.plugin.zsh" ]; then
 	ABBR_USER_ABBREVIATIONS_FILE="$HOME/dotfiles/config/zsh/abbr.zsh" # 略語の定義は dotfiles 内で管理
 	ABBR_SET_EXPANSION_CURSOR=1                                       # 展開文字列中の % の位置にカーソルを置く
 	ABBR_QUIET=1                                                      # 起動時や add 時の案内を抑える
+	# 順番待ちの置き場所を zsh ごとに分ける (同時起動や残った札による timed out 表示と起動待ちを防ぐ)
+	JOB_QUEUE_TMPDIR="${XDG_RUNTIME_DIR:-/tmp}/zsh-job-queue/$$"
 	source "$NIX_SHARE/zsh/zsh-abbr/zsh-abbr.plugin.zsh"
+	# 置き場所を片付ける (初期化の直後と終了時。abbr を使うと作り直されるため終了時にも消す)
+	_abbr_cleanup_job_queue() { [[ -n $JOB_QUEUE_TMPDIR ]] && command rm -rf "$JOB_QUEUE_TMPDIR" }
+	_abbr_cleanup_job_queue
+	autoload -Uz add-zsh-hook
+	add-zsh-hook zshexit _abbr_cleanup_job_queue
 	# 既定の割り当て: Space で展開、Enter で展開して実行、Ctrl+Space で展開せず空白
     # sudoで展開しない
     typeset -ga ABBR_REGULAR_ABBREVIATION_SCALAR_PREFIXES=()
