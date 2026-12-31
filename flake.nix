@@ -157,9 +157,18 @@
         # 手元の開発機と同じ全部入り
         "local" = mkLocal [ ./hosts/doppio.nix ];
         # サーバー向け: 最小構成 + Claude Code・T3 Code。言語の処理系は各リポジトリの devShell で用意する
-        "local-server" = mkLocal [
+        "server-agents" = mkLocal [
           ./profiles/base.nix
           ./profiles/agents.nix
+          ./home/beszel-agent.nix
+          serverModule
+        ];
+        # サーバー監視用: 最小構成 + Claude Code・T3 Code + beszel の管理画面。自分自身も監視対象にする
+        "server-monitor" = mkLocal [
+          ./profiles/base.nix
+          ./profiles/agents.nix
+          ./profiles/monitor.nix
+          ./home/beszel-agent.nix
           serverModule
         ];
         # neovim・tmux・starship とその設定だけ

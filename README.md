@@ -76,7 +76,8 @@ home-manager switch --flake .#tkcd@doppio
 
 # any other machine (user and home directory taken from the environment)
 home-manager switch --flake .#local --impure          # same as doppio
-home-manager switch --flake .#local-server --impure   # base + Claude Code / T3 Code
+home-manager switch --flake .#server-agents --impure  # base + Claude Code / T3 Code
+home-manager switch --flake .#server-monitor --impure # base + Claude Code / T3 Code + Beszel hub
 home-manager switch --flake .#local-minimal --impure  # neovim, tmux, starship only
 ```
 
@@ -91,24 +92,73 @@ Each configuration is a stack of files in `profiles/`:
 | `dev-full.nix`    | every language toolchain and LSP, misc tools, nix-index, own tools    |
 | `agents.nix`      | Claude Code, T3 Code, shared agent skills                             |
 | `agents-full.nix` | `agents.nix` plus codex, pi, dsh, opencode and the Pi extensions      |
+| `monitor.nix`     | services that watch other servers (Beszel hub)                        |
 
-| Configuration   | Stack                                                  |
-| --------------- | ------------------------------------------------------ |
-| `tkcd@doppio`   | base + desktop + dev-full + agents-full                |
-| `tkcd@snowcat`  | the same, plus GUI apps, paseo and the T3 Code service |
-| `local`         | `hosts/doppio.nix`                                     |
-| `local-server`  | base + agents                                          |
-| `local-minimal` | base                                                   |
+| Configuration    | Stack                                                  |
+| ---------------- | ------------------------------------------------------ |
+| `tkcd@doppio`    | base + desktop + dev-full + agents-full                |
+| `tkcd@snowcat`   | the same, plus GUI apps, paseo and the T3 Code service |
+| `local`          | `hosts/doppio.nix`                                     |
+| `server-agents`  | base + agents + Beszel agent                           |
+| `server-monitor` | base + agents + monitor + Beszel agent                 |
+| `local-minimal`  | base                                                   |
 
-`local-server` and `local-minimal` carry no language toolchains. Provide them
-per repository with a `flake.nix` devShell and `use flake` in `.envrc`; direnv
-puts the runtime and its LSP on `PATH` only inside that directory, and neovim
-started there picks them up. Both also set `cli.enableNvimBuild`, which adds
-gcc and make so that tree-sitter parsers build without a system compiler.
+`server-agents`, `server-monitor` and `local-minimal` carry no language
+toolchains. Provide them per repository with a `flake.nix` devShell and `use
+flake` in `.envrc`; direnv puts the runtime and its LSP on `PATH` only inside
+that directory, and neovim started there picks them up. They also set
+`cli.enableNvimBuild`, which adds gcc and make so that tree-sitter parsers
+build without a system compiler.
 
 To make another variant, add a line with `mkLocal [ ... ]` in `flake.nix` and
 list the profiles to stack. Single language groups can be switched on with the
 `cli.enableXxx` options from `modules/cli-options.nix`.
+
+### Server Monitoring (Beszel)
+
+`server-monitor` runs the [Beszel](https://beszel.dev) hub (web UI and history).
+Every monitored server runs `beszel-agent`, which connects out to the hub. Both
+are systemd user services. To monitor another kind of server, add
+`./home/beszel-agent.nix` to its entry in `flake.nix`.
+
+Run once on every server, so that the services start at boot and survive logout:
+
+```bash
+sudo loginctl enable-linger "$USER"
+```
+
+On `server-monitor`, the hub listens on `127.0.0.1:8090`. Publish it inside the
+tailnet with `tailscale serve`. This is needed only once, because `--bg` keeps
+the setting across reboots. MagicDNS and HTTPS certificates must be enabled in
+the Tailscale admin console.
+
+```bash
+sudo tailscale serve --bg 8090
+tailscale serve status   # shows the URL
+```
+
+Open that URL in a browser right away and create the admin account: until then,
+anyone who can reach the hub can create it. Then add each server with
+"Add System" and put the values it shows in `~/.config/beszel/agent.env` on that
+server:
+
+```bash
+HUB_URL=https://<machine>.<tailnet>.ts.net
+KEY="ssh-ed25519 ..."
+TOKEN=...
+```
+
+```bash
+chmod 600 ~/.config/beszel/agent.env
+systemctl --user restart beszel-agent
+```
+
+`server-monitor` monitors itself the same way, with
+`HUB_URL=http://127.0.0.1:8090`. The agent is skipped until `agent.env` exists.
+Do not commit that file to this repository.
+
+To listen on another address or port instead, set `BESZEL_LISTEN=<address>:<port>`
+in `~/.config/beszel/hub.env` and restart `beszel-hub`.
 
 ### Agent Skills
 
@@ -224,8 +274,8 @@ Notes:
 - `.#local` builds on `hosts/doppio.nix`. Its `home.username` and
   `home.homeDirectory` are declared with `lib.mkDefault`, so `.#local`
   overrides them.
-- `.#local-server` and `.#local-minimal` resolve the user the same way but
-  stack only the lighter profiles (see [Profiles](#profiles)).
+- `.#server-agents`, `.#server-monitor` and `.#local-minimal` resolve the user
+  the same way but stack only the lighter profiles (see [Profiles](#profiles)).
 - `dotfiles.path` follows `$HOME/dotfiles`. Clone this repository to
   `~/dotfiles` on those machines as usual, since the `config/` files are
   symlinked from there.
