@@ -15,5 +15,6 @@
       xkb-options = [ "ctrl:nocaps" ];
     };
   };
+  dotfiles.t3code.enable = lib.mkDefault false;
   news.display = "silent";
 }
