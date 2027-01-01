@@ -5,7 +5,6 @@
     ../profiles/desktop.nix
     ../profiles/dev-full.nix
     ../profiles/agents-full.nix
-    ../home/paseo.nix
     ../home/t3code.nix
     ../home/gui.nix
   ];
