@@ -41,6 +41,7 @@ in
     ++ fromInput "ob-fish" [ "ob-fish-completion" ]
     ++ fromInput "shuck" [ "shuck" ]
     ++ fromInput "linear-cli" [ "linear" ];
+    # ++ fromInput "nix-vite-plus" [ "vp" ];
   home.sessionVariables = {
     PNPM_HOME = "$HOME/.local/share/pnpm";
   };
